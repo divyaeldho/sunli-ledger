@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sunlit Payments</title>
+<style>
+:root{--green:#1a7f4b;--gl:#e8f5ee;--gd:#145f38;--orange:#e67e22;--ol:#fef5ec;--blue:#2563eb;--bl:#eff6ff;--red:#dc2626;--bg:#f4f6f9;--card:#fff;--text:#1a1a2e;--muted:#6b7280;--border:#e5e7eb;--r:12px;--sh:0 2px 8px rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
+.header{background:var(--green);color:#fff;padding:16px 20px 12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.header h1{font-size:18px;font-weight:700}.header p{font-size:12px;opacity:.85;margin-top:2px}
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--border);position:sticky;top:60px;z-index:99}
+.tab{flex:1;padding:12px 6px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.tab-icon{font-size:18px;display:block;margin-bottom:2px}
+.panel{display:none;padding:16px}.panel.active{display:block}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.card-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;margin-top:14px}
+label:first-of-type{margin-top:0}
+input,select{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:15px;background:#fff;color:var(--text);transition:border-color .2s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(26,127,75,.1)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.sw{position:relative}.sw input{padding-left:38px}
+.si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.ddl{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--green);border-top:none;border-radius:0 0 8px 8px;max-height:200px;overflow-y:auto;z-index:200;display:none;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.ddl.open{display:block}
+.ddi{padding:11px 14px;font-size:14px;cursor:pointer;border-bottom:1px solid var(--border)}
+.ddi:last-child{border-bottom:none}.ddi:hover{background:var(--gl);color:var(--green)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:8px 16px;border-radius:20px;border:2px solid var(--border);font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--muted);transition:all .15s}
+.pill.pt{border-color:var(--green);background:var(--gl);color:var(--green)}
+.pill.p7{border-color:var(--orange);background:var(--ol);color:var(--orange)}
+.pill.p14{border-color:var(--blue);background:var(--bl);color:var(--blue)}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:16px}
+.btn-g{background:var(--green);color:#fff}.btn-g:active{transform:scale(.98)}
+.btn-o{background:#fff;border:2px solid var(--green);color:var(--green);padding:10px;font-size:14px;margin-top:10px}
+.mg{display:flex;gap:6px;flex-wrap:wrap}
+.mb{flex:1;min-width:52px;padding:10px 4px;border:2px solid var(--border);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:var(--muted);text-align:center;transition:all .15s}
+.mb.active{border-color:var(--blue);background:var(--bl);color:var(--blue)}
+.elist{margin-top:12px}
+.ei{display:flex;align-items:center;padding:10px 12px;background:var(--bg);border-radius:8px;margin-bottom:6px;font-size:13px;gap:6px}
+.ei .en{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ei .ea{color:var(--green);font-weight:700;white-space:nowrap}
+.badge{padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
+.bt{background:var(--gl);color:var(--green)}.b7{background:var(--ol);color:var(--orange)}.b14{background:var(--bl);color:var(--blue)}
+.db{background:none;border:none;color:var(--red);font-size:20px;cursor:pointer;padding:2px 4px;flex-shrink:0}
+.sbar{background:var(--gl);border:1.5px solid var(--green);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}
+.sbar .tot{font-weight:700;color:var(--green);font-size:15px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a2e;color:#fff;padding:12px 24px;border-radius:24px;font-size:14px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--green)}.toast.err{background:var(--red)}
+.photo-wrap{margin-top:14px}
+.plabel{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed var(--border);border-radius:10px;cursor:pointer;background:var(--bg);font-size:14px;color:var(--muted);font-weight:600}
+.plabel:hover{border-color:var(--green);background:var(--gl);color:var(--green)}
+.ppreview{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:10px;display:none}
+.pname{font-size:12px;color:var(--green);margin-top:6px;font-weight:600;display:none}
+</style>
+</head>
+<body>
+<div class="header"><h1>⚡ Sunlit Payments</h1><p>Sunlit Electro Controls Pvt. Ltd.</p></div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-col"><span class="tab-icon">💰</span>Collections</div>
+  <div class="tab" id="tab-exp"><span class="tab-icon">📋</span>Expected</div>
+  <div class="tab" id="tab-ven"><span class="tab-icon">🛒</span>Purchases</div>
+</div>
+
+<!-- COLLECTIONS -->
+<div id="panel-col" class="panel active">
+  <div class="card">
+    <div class="card-title">Today's Collection</div>
+    <label>Your Name</label>
+    <select id="col-collector"><option value="">— Select —</option><option>Subhin</option><option>Xavier</option><option>Syju</option><option>Renjil</option><option>Sibi</option></select>
+    <label>Dealer / Customer</label>
+    <div class="sw"><span class="si">🔍</span><input type="text" id="col-di" placeholder="Type to search..."><div class="ddl" id="col-dd"></div></div>
+    <input type="hidden" id="col-dv">
+    <label>Amount (₹)</label><input type="number" id="col-amt" placeholder="0" min="0">
+    <label>Payment Mode</label>
+    <div class="mg">
+      <div class="mb active" data-mode="NEFT" id="m-NEFT">NEFT</div>
+      <div class="mb" data-mode="UPI" id="m-UPI">UPI</div>
+      <div class="mb" data-mode="Cash" id="m-Cash">Cash</div>
+      <div class="mb" data-mode="Cheque" id="m-Cheque">Cheque</div>
+      <div class="mb" data-mode="RTGS" id="m-RTGS">RTGS</div>
+    </div>
+    <input type="hidden" id="col-mode" value="NEFT">
+    <label>UTR / Reference <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+    <input type="text" id="col-utr" placeholder="UTR123456789">
+    <div class="photo-wrap">
+      <label>Payment Proof <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+      <label class="plabel" id="photo-btn">📸 Take Photo / Upload<input type="file" id="col-photo" accept="image/*" capture="environment" style="display:none"></label>
+      <img id="col-ppreview" class="ppreview">
+      <div id="col-pname" class="pname"></div>
+    </div>
+    <button class="btn btn-o" id="col-add-btn">＋ Add Entry</button>
+  </div>
+  <div class="card" id="col-lcard" style="display:none">
+    <div class="card-title">Entries to Submit</div>
+    <div class="elist" id="col-list"></div>
+    <div class="sbar"><span>Total</span><span class="tot" id="col-tot">₹0</span></div>
+    <button class="btn btn-g" id="col-sub-btn">✅ Submit Collections</button>
+  </div>
+</div>
+
+<!-- EXPECTED -->
+<div id="panel-exp" class="panel">
+  <div class="card">
+    <div class="card-title">Expected Collection</div>
+    <label>Your Name</label>
+    <select id="exp-collector"><option value="">— Select —</option><option>Subhin</option><option>Xavier</option><option>Syju</option><option>Renjil</option><option>Sibi</option></select>
+    <label>Dealer / Customer</label>
+    <div class="sw"><span class="si">🔍</span><input type="text" id="exp-di" placeholder="Type to search..."><div class="ddl" id="exp-dd"></div></div>
+    <input type="hidden" id="exp-dv">
+    <label>Amount (₹)</label><input type="number" id="exp-amt" placeholder="0" min="0">
+    <label>Expected When?</label>
+    <div class="pills">
+      <div class="pill pt" data-b="today" id="ep-today">Today</div>
+      <div class="pill" data-b="7days" id="ep-7">7 Days</div>
+      <div class="pill" data-b="14days" id="ep-14">14 Days</div>
+    </div>
+    <input type="hidden" id="exp-bucket" value="today">
+    <button class="btn btn-o" id="exp-add-btn">＋ Add Entry</button>
+  </div>
+  <div class="card" id="exp-lcard" style="display:none">
+    <div class="card-title">Entries to Submit</div>
+    <div class="elist" id="exp-list"></div>
+    <div class="sbar"><span>Total Expected</span><span class="tot" id="exp-tot">₹0</span></div>
+    <button class="btn btn-g" id="exp-sub-btn">✅ Submit Expected</button>
+  </div>
+</div>
+
+<!-- PURCHASES -->
+<div id="panel-ven" class="panel">
+  <div class="card">
+    <div class="card-title">Purchase Payment Entry</div>
+    <label>Your Name</label>
+    <select id="ven-sub"><option value="">— Select —</option><option>Aneesh</option><option>Dhaya</option><option>MD</option><option>Other</option></select>
+    <label>Vendor</label>
+    <div class="sw"><span class="si">🔍</span><input type="text" id="ven-di" placeholder="Type to search vendor..."><div class="ddl" id="ven-dd"></div></div>
+    <input type="hidden" id="ven-dv">
+    <label>Amount (₹)</label><input type="number" id="ven-amt" placeholder="0" min="0">
+    <label>Payment Due</label>
+    <div class="pills">
+      <div class="pill pt" data-b="today" id="vp-today">Today</div>
+      <div class="pill" data-b="7days" id="vp-7">7 Days</div>
+    </div>
+    <input type="hidden" id="ven-bucket" value="today">
+    <label>Notes <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+    <input type="text" id="ven-notes" placeholder="e.g. 50% advance">
+    <button class="btn btn-o" id="ven-add-btn">＋ Add Entry</button>
+  </div>
+  <div class="card" id="ven-lcard" style="display:none">
+    <div class="card-title">Entries to Submit</div>
+    <div class="elist" id="ven-list"></div>
+    <div class="sbar"><span>Total Purchases</span><span class="tot" id="ven-tot">₹0</span></div>
+    <button class="btn btn-g" id="ven-sub-btn">✅ Submit Purchases</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DEALERS={
+  "Subhin":["AARJAVA ASSOCIATES VENNALA","ADANS ELECTRICALS THIRUVANIYOOR","ANNA ELECTRONICS AND HOME APPLIANCES KURUPPAMPADY","ARAVIND ELECTRICALS & SANITARY VENGOLA","BEN GROUP PALLIKKARA","BRIGHT MANGALATHUNADA","BRIGHT HOME DECOR","CHAVARAKOTIL TRADERS KIZHAKAMBALAM","CHEMPIKATT HARDWARE & SANITARY ALUVA","CITY ELECTRICALS CHELAKULAM","COCHIN REFINERIES EM CO-OPERATIVE SOCIETY LTD","CURRENT ELECTRONICS PBVR","DEW LIGHTS TRADING ATHANI","ELECART","ELECTRICAL SALES CENTRE AMBALLOOR","ELIZABATH AGENCIES THIRUVANKULAM","EPSO TRADING COMPANY","EZRA ELECTRICALS & SANITARIES MEPRATHUPADY","FRIENDS ELECTRICALS & SANITARIES","IDEAL ELECTRICALS ALUVA","JAI TRADERS KIZHAKKAMBALAM","JK ELECTRICALS AIRAPURAM","JOSE ELECTRICALS PERUMBAVOOR","JOY ELECTRICALS PERUMBAVOOR","KM ASSOCIATES POOKKATTUPADY","LABEEDA SANITARY & ELECTRICALS VAZHAKULAM","LED GALLERY KURUPPUMPADY","MALUS ELECTRICALS THIRUVAMKULAM","MANAVALANS ELECTRICALS & SANITARIES KALADY","NEW LIGHT ELECTRICALS & SANITARIES PATTIMATTAM","OTEES TRADERS VARIKOLY","PENIEL ELECTRICALS NELLAD","POWER ON ELECTRICALS-1","POWERZONE TRADELINKS ERUVELY","PRABHA ELECTRICALS PATTIMATTOM","RS ELECTRICALS KARIMUGHAL","SMART TRADERS","SMARTECH TECHNICAL KADAYIRUPPU","SN AGENCIES THENGANA","SRS ELECTRICALS PATTIMATTAM","ST GEORGE ELECTRICALS CHOONDY","STAR ELECTRICALS VENGOOR","STELLAR MARKETING KOTTAPPADY","STYLE N SMOOTH IMPORT EXPORT LLP","SUPER AGENCIES CHEMBARAKKY","SUPER ELECTRICALS & SANITARIES POOKKATTUPADY","SUPERTRONICS ERNAKULAM","SURYA ELECTRICALS & HARDWARES PRALAYAKKAD","TESLA ELECTRICALS AND BUILDERS KOTHAMANGALAM","THADIKKULANGARA BROTHERS PERUMBAVOOR","THOPPILL AGENCIES ALUVA","VALAMKOTTIL ELECTRICAL & SANITARY THRIKKAKARA","VG TRADELINKS PUKKATTUPADY"],
+  "Xavier":["AL- ARAFA TRADERS CHITOOR","BASIL ELECTRICALS & HOME APPLIANCES RAJAKUMARY","BLUE STAR ELECTRICALS","BROTHERS ELECTRICALS MOONUPEEDIKA","CEE VEES ELECTRICALS & SANITARIES KODALY","CENTURY ELECTRICALS PUTHUPPARIYARAM","CHOICE SANIWARES & ELECTRICALS THODUPUZHA","CM TRADERS","COCHIN ELECTRICALS KATTAPPANA","DECASA LIGHTS AND ELECTRICALS","EDISON ELECTRICALS KODUNGALLUR","EDISON ELECTRICALS NEDUMKANDAM","EDISON ELECTRICALS RAJAKKAD","ELITE ELECTRICALS CHALAKUDY","FALCON AGENCIES KECHERY","GAMA ELECTRICALS & PLUMBING KALLADIKODE","GEETHANJALI ELECTRICALS THODUPUZHA","GOODWILL ELECTRICALS PATTAMBI","HI-LIGHT ELECTRICALS ALANALLUR","HOLY GRACE ELECTRICALS THRISSUR","ILLAM ELECTRICALS AND HOME APPLIANCES VALANCHERY","J.J ELECTRICALS ADIMALY","JAYAGEETHA ELECTRICALS","JO & JO ENTERPRISES","K.K. ELECTRICALS MALA","KAVANAL LIGHT HOUSE THODUPUZHA","KOCHUKUDIYIL ELECTRICALS KATTAPPANA","LANTERNA LIGHTS AND ELECTRICALS THODUPUZHA","LIGHT ON TRADING ANGAMALY","LUCIA ELECTRICALS & HARDWARES CHALAKUDY","LUMINANCE ASSOCIATES","MANAVALAN ELECTRICALS GURUTHIPALA","MARY LAND","MODERN ELECTRICALS THODUPUZHA","MOULANA ELECTRICALS TIRUR","MUNDAMATTAM TRADERS KUMILY","NEON ELECTRICALS AND SANTIARIES PERINJANAM","NEW ALPHA ELECTRICALS MATTUKKATTA","NEW CHAMBU TRADERS PUTHUNAGARAM","NEW ENVEES ELECTRICALS","NOBLE ASSOCIATES THIRUVAMKULAM","ORION SALES CORPORATION PAVARATY","P.B.SALES CORPORATION KATTAPPANA","POPPY ELECTRICALS & FANCY HOUSE KATTAPPANA","PULPARAMBIL ELECTRICALS THODUPUZHA","RADIO ELECTRIC EMPORIUM SULTHANPET","RASHMI ELECTRICALS & PLUMBING","SAF ELECTRICALS KANJIRAM","SHAMS ELECTRICALS MUVATTUPUZHA","SHINESTAR AGENCIES PERUMBAVOOR","SILO ELECTRICALS KOZHIKODE","SIXONS KOYILANDY","SMS ENTERPRISES & ELECTRICALS MOONUPEDIKA","SONY ELECTRICALS ALATHUR","SOUTHERN ELECTRICALS & SERVICE ANAKKARA","ST. JOSEPH ELECTRICALS MUVATTUPUZHA","SURYA ELECTRICALS MOOLAMATTAM","TRAVANCORE TRADING COMPANY KATTAPPANA","UNITED ELECTRICALS PERINTHALMANNA","VANDANAKARA ELECTRICALS VAZHAKULAM"],
+  "Syju":["ACHU RICHU AGENCIES MANNOOR","ALTO ELECTRICALS YENDAYAR","BABURAJ ELECTRICALS & SANITARYWARES ALAPPUZHA","BASIL PERUVAMMUZHY","BHARATH ELECTRICALS ERATTUPETTA","CENTRAL TRADING CHUNGAM","CHACKO & SONS MAVELIKARA","CHUNDATHU ELECTRICALS KALOOR","CURRENT ELECTRICALS KANJIRAPPILLY","DEEPAM AGENCIES PIRAVOM","DEVI ELECTRICALS VAIKOM","DIVINE ELECTRICALS THALASSERY","DURGA ENTERPRISES VAIKOM","EDAYAPARAMBIL ELECTRICAL&SANITARYWARE RANNI","ELECTRO VAZHAKULAM","ELITE ELECTRICALS CHARUMMOODU","EVA ENTERPRISES PATHANAMTHITTA","GENERAL ELECTRICALS & SANITARY WARES KANJIRAPPALLY","GENERAL ELECTRICALS","GENERAL MARKETING AGENCIES KOOTHATTUKULAM","GOURI ELECTRICALS PAYYANUR","HARIKRISHNA ELECTRICALS PANDALAM","HHYS INFRAMART KAYAMKULAM","J.J ELECTRICALS & PLUMBING CHANTHANTHARA","J.P ELECTRICALS & SANITARY PAMPADY","JACOBS RADIOS & ELECTRICALS EDATHUA","JAY KAY INTERIORS PIRAVOM","JJ ELECTRICALS ALUVA","JOBSON SANITARY & ELECTRICALS KONNI","JOBSON ELECTRICALS PATHANAMTHITTA","JOS ELECTRICALS & SANIWARES UZHAVOOR","KALAPURACKKAL ELECTRICALS ARUVITHURA","KALPAKA AGENCIES ERAVIPEROOR","KANDATHIL ELECTRICALS MUKKOOTTUTHARA","KAVANAL ELECTRICALS PALA","KERALA ELECTRICALS KAZHAKUTTOM","KERALA LIGHTS PERUMBAVOOR","KOONTHANNATHU ELECTRICALS PALA","KOSHYS ELECTRICALS AND KOSHYS PAINTS ULLOOR","KOYIKKENS ELECTRICALS PERUVA","KUMARAKATH ELECTRICALS THALAYOLAPARAMBU","KVM ELECTRICALS KADUTHRUTHY","LAKSHMI ENTERPRISES KARAMANA","LAMPS & LIGHTS CHANGANASSERY","LANITHOTTATTHIL AGENCIES ERUMELY","LIBERTY TRADERS CHERPUNKAL","LIGHT AND DESIGNS PUTHUPPADY","LK ASSOCIATES MUTTOM","M.J. ELECTRICALS MULANTHURUTHY","MAHADEVA ELECTRICALS AND SANITARY ALAPUZHA","MALIACKKAL ELECTRICALS ATHIKKAYAM","MATHA ELECTRICALS MANNATHOOR","MAX ELECTRICALS & SANITARIES PAIKA","MODERN ELECTRICALS & SANIWARES VENNIKULAM","MUKKADAN ELECTRICALS CHANGANASSERY","MUNDAMATTAM ELECTRICALS PONKUNNAM","MURIANICKKAL BROTHERS KOTTAYAM","NATIONAL ELECTRICALS PAINGOTTOR","NEERACKKAL ELECTRICALS & HOME APPLIANCES KANJIRAPPAL","NEW CENTRAL ELECTRICALS MALAPPURAM","PALA ELECTRICALS & BUILDWARE PALA","PANTHALANICKKAL ELECTRICALS MEVEDA","PIRATHOR ELECTRICALS PAMPAKUDA","POWER LINK ELECTRICALS POTHANICADU","PUNAM ENTERPRISES KOOTHATTUKULAM","S.K.R POLYMERS VADASSERYKKARA","SAINT JUDE ELECTRICALS & SANIWARES PALA","SANU ELECTRICALS TRIVANDRUM","SHINER DISTRIBUTORS & POWER CONTROLS","SIJO ELECTRICALS PAMPADY","SILVER ELECTRONICS KANNUR","SINE WAVE ELECTRICALS ERNAKULAM","SREEKRISHNA ELECTRICALS THALAYOLAPARAMBU","ST MARYS TRADERS","THADIS SUPER SHOP PERUMBAVOOR","THAYYIL LIGHT HOUSE VANNAPURAM","THEKKEKKARA ELECTRICALS PATTIMATTAM","USHUS ENTERPRISES PALA","VARKEES AGENCIES MULANTHURUTHY","VAYALUMKAL AGENCIES PONNKUNNAM","VELLAMATATATHIL ELECTRICALS ETTUMANOOR","VILLIAMANGALATHU ELECTRICALS THIRUVALLA"],
+  "Renjil":[],"Sibi":[]
+};
+var VENDORS=["Kss","Tech on","Spanco","Ramdev","Viswatech","Metro","Lightronics","Gk","Karniz","Raytech","Hicotronics","Voltain","Diode House","Leejo","Alpha Green","Msd","Nextonic","Arun Agencies","Semitech","Vishwakarma","Tektronics","Alcop","Octiot","Wisto","KG carton","Vansh","Chandra Electrical Industries","Prime Solutions","Power connect","Bhatia","Kwatra Enterprises","Formax","Luminogloz","Global","Cheran Rivets","Universal Packaging","Aalpha Coating","Deggory Marketing","Anofol","SSV","Bhagawati","Adsun Lighting Private Limited","Hybrid","Ashapura Lights Llp","Aqtronics","Varun Illuminations Bengaluru","Asha Deep Industries","Light Mart","ITMS powertech Private Limited","Ecoled illuminations pvt ltd","Kundan switchgears pvt. ltd","Brightworks Lighting Solution Private Limited","Jk Impex","Kalpataru Industries","Samani Led Lights","Seiki Auto India Pvt. Ltd","Global Enterprise","Innovative India Illuminations","Sterling sign system","Solasta Lighting","Dhb Lighting","Semiconic","Hans Enterprises","Kevin Electrochem","Kristar Impex","Electrocoating & Insulation Technologies Pvt. Ltd","Silverlight Led Llp","Ambient Lighting"];
+
+var WEBAPP_URL='YOUR_WEBAPP_URL_HERE';
+
+var colEntries=[],expEntries=[],venEntries=[];
+var colPhotoB64=null,colPhotoName=null;
+
+function fmt(n){return '\u20b9'+n.toLocaleString('en-IN');}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+function showToast(msg,type){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+(type||'');t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+
+// ---- TABS ----
+document.getElementById('tab-col').addEventListener('click',function(){switchTab('col');});
+document.getElementById('tab-exp').addEventListener('click',function(){switchTab('exp');});
+document.getElementById('tab-ven').addEventListener('click',function(){switchTab('ven');});
+function switchTab(t){
+  ['col','exp','ven'].forEach(function(x){
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+    document.getElementById('panel-'+x).classList.toggle('active',x===t);
+  });
+}
+
+// ---- DEALER DROPDOWN ----
+function hl(text,q){
+  if(!q)return text;
+  var i=text.toLowerCase().indexOf(q.toLowerCase());
+  if(i===-1)return text;
+  return text.slice(0,i)+'<strong>'+text.slice(i,i+q.length)+'</strong>'+text.slice(i+q.length);
+}
+
+function renderDD(ddId,items,q,onSelect){
+  var dd=document.getElementById(ddId);
+  var f=q?items.filter(function(d){return d.toLowerCase().indexOf(q.toLowerCase())!==-1;}):items.slice(0,25);
+  if(!f.length){dd.classList.remove('open');return;}
+  dd.innerHTML='';
+  f.forEach(function(d){
+    var div=document.createElement('div');
+    div.className='ddi';
+    div.innerHTML=hl(d,q);
+    div.addEventListener('mousedown',function(e){e.preventDefault();onSelect(d);});
+    dd.appendChild(div);
+  });
+  dd.classList.add('open');
+}
+
+function setupDealerDD(prefix){
+  var colSel=document.getElementById(prefix+'-collector');
+  var input=document.getElementById(prefix+'-di');
+  var hidden=document.getElementById(prefix+'-dv');
+  var dd=document.getElementById(prefix+'-dd');
+
+  function refresh(){
+    var c=colSel.value;
+    var dealers=DEALERS[c]||[];
+    var manual=!c||c==='Renjil'||c==='Sibi';
+    input.placeholder=manual?'Type dealer name...':'Type to search...';
+    if(!manual&&dealers.length) renderDD(prefix+'-dd',dealers,input.value,function(d){
+      input.value=d;hidden.value=d;dd.classList.remove('open');
+    });
+    else dd.classList.remove('open');
+  }
+
+  colSel.addEventListener('change',function(){input.value='';hidden.value='';refresh();});
+  input.addEventListener('input',refresh);
+  input.addEventListener('focus',refresh);
+  input.addEventListener('blur',function(){setTimeout(function(){dd.classList.remove('open');},200);});
+}
+setupDealerDD('col');
+setupDealerDD('exp');
+
+// ---- VENDOR DROPDOWN ----
+(function(){
+  var input=document.getElementById('ven-di');
+  var hidden=document.getElementById('ven-dv');
+  var dd=document.getElementById('ven-dd');
+  function refresh(){
+    renderDD('ven-dd',VENDORS,input.value,function(v){input.value=v;hidden.value=v;dd.classList.remove('open');});
+  }
+  input.addEventListener('input',refresh);
+  input.addEventListener('focus',refresh);
+  input.addEventListener('blur',function(){setTimeout(function(){dd.classList.remove('open');},200);});
+})();
+
+// ---- MODE BUTTONS ----
+document.querySelectorAll('.mb').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.mb').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    document.getElementById('col-mode').value=btn.dataset.mode;
+  });
+});
+
+// ---- BUCKET PILLS ----
+function setupPills(ids,hiddenId){
+  ids.forEach(function(id){
+    document.getElementById(id).addEventListener('click',function(){
+      ids.forEach(function(i){
+        var el=document.getElementById(i);
+        el.classList.remove('pt','p7','p14');
+      });
+      var b=this.dataset.b;
+      this.classList.add(b==='today'?'pt':b==='7days'?'p7':'p14');
+      document.getElementById(hiddenId).value=b;
+    });
+  });
+}
+setupPills(['ep-today','ep-7','ep-14'],'exp-bucket');
+setupPills(['vp-today','vp-7'],'ven-bucket');
+
+// ---- PHOTO ----
+document.getElementById('col-photo').addEventListener('change',function(){
+  var file=this.files[0];if(!file)return;
+  var preview=document.getElementById('col-ppreview');
+  var nameEl=document.getElementById('col-pname');
+  var reader=new FileReader();
+  reader.onload=function(e){
+    preview.src=e.target.result;preview.style.display='block';
+    colPhotoB64=e.target.result.split(',')[1];colPhotoName=file.name;
+    nameEl.textContent='📎 '+file.name;nameEl.style.display='block';
+  };
+  reader.readAsDataURL(file);
+});
+document.getElementById('photo-btn').addEventListener('click',function(){
+  document.getElementById('col-photo').click();
+});
+
+// ---- ADD ENTRIES ----
+document.getElementById('col-add-btn').addEventListener('click',function(){
+  var c=document.getElementById('col-collector').value;
+  var d=document.getElementById('col-dv').value||document.getElementById('col-di').value.trim();
+  var a=parseInt(document.getElementById('col-amt').value);
+  var m=document.getElementById('col-mode').value;
+  var u=document.getElementById('col-utr').value.trim();
+  if(!c){showToast('Select your name','err');return;}
+  if(!d){showToast('Enter dealer name','err');return;}
+  if(!a||a<=0){showToast('Enter valid amount','err');return;}
+  colEntries.push({collector:c,dealer:d,amount:a,mode:m,utr:u,photoB64:colPhotoB64,photoName:colPhotoName});
+  renderColList();
+  document.getElementById('col-di').value='';document.getElementById('col-dv').value='';
+  document.getElementById('col-amt').value='';document.getElementById('col-utr').value='';
+  document.getElementById('col-photo').value='';
+  document.getElementById('col-ppreview').style.display='none';
+  document.getElementById('col-pname').style.display='none';
+  colPhotoB64=null;colPhotoName=null;
+  showToast('Entry added ✓','ok');
+});
+
+document.getElementById('exp-add-btn').addEventListener('click',function(){
+  var c=document.getElementById('exp-collector').value;
+  var d=document.getElementById('exp-dv').value||document.getElementById('exp-di').value.trim();
+  var a=parseInt(document.getElementById('exp-amt').value);
+  var b=document.getElementById('exp-bucket').value;
+  if(!c){showToast('Select your name','err');return;}
+  if(!d){showToast('Enter dealer name','err');return;}
+  if(!a||a<=0){showToast('Enter valid amount','err');return;}
+  expEntries.push({collector:c,dealer:d,amount:a,bucket:b});
+  renderExpList();
+  document.getElementById('exp-di').value='';document.getElementById('exp-dv').value='';
+  document.getElementById('exp-amt').value='';
+  showToast('Entry added ✓','ok');
+});
+
+document.getElementById('ven-add-btn').addEventListener('click',function(){
+  var sub=document.getElementById('ven-sub').value;
+  var v=document.getElementById('ven-dv').value||document.getElementById('ven-di').value.trim();
+  var a=parseInt(document.getElementById('ven-amt').value);
+  var b=document.getElementById('ven-bucket').value;
+  var n=document.getElementById('ven-notes').value.trim();
+  if(!sub){showToast('Select your name','err');return;}
+  if(!v){showToast('Enter vendor name','err');return;}
+  if(!a||a<=0){showToast('Enter valid amount','err');return;}
+  venEntries.push({submitter:sub,vendor:v,amount:a,bucket:b,notes:n});
+  renderVenList();
+  document.getElementById('ven-di').value='';document.getElementById('ven-dv').value='';
+  document.getElementById('ven-amt').value='';document.getElementById('ven-notes').value='';
+  showToast('Entry added ✓','ok');
+});
+
+// ---- RENDER LISTS ----
+function renderColList(){
+  var el=document.getElementById('col-list');
+  var card=document.getElementById('col-lcard');
+  card.style.display=colEntries.length?'block':'none';
+  el.innerHTML=colEntries.map(function(e,i){
+    return '<div class="ei"><span class="en">'+(e.photoB64?'📸 ':'')+e.dealer+'</span><span class="ea">'+fmt(e.amount)+'</span><span class="badge bt">'+e.mode+'</span><button class="db" data-pfx="col" data-i="'+i+'">×</button></div>';
+  }).join('');
+  document.getElementById('col-tot').textContent=fmt(colEntries.reduce(function(a,e){return a+e.amount;},0));
+  attachDelBtns();
+}
+
+function renderExpList(){
+  var el=document.getElementById('exp-list');
+  var card=document.getElementById('exp-lcard');
+  card.style.display=expEntries.length?'block':'none';
+  el.innerHTML=expEntries.map(function(e,i){
+    var bc=e.bucket==='today'?'bt':e.bucket==='7days'?'b7':'b14';
+    var bl=e.bucket==='today'?'Today':e.bucket==='7days'?'7D':'14D';
+    return '<div class="ei"><span class="en">'+e.dealer+'</span><span class="ea">'+fmt(e.amount)+'</span><span class="badge '+bc+'">'+bl+'</span><button class="db" data-pfx="exp" data-i="'+i+'">×</button></div>';
+  }).join('');
+  document.getElementById('exp-tot').textContent=fmt(expEntries.reduce(function(a,e){return a+e.amount;},0));
+  attachDelBtns();
+}
+
+function renderVenList(){
+  var el=document.getElementById('ven-list');
+  var card=document.getElementById('ven-lcard');
+  card.style.display=venEntries.length?'block':'none';
+  el.innerHTML=venEntries.map(function(e,i){
+    var bc=e.bucket==='today'?'bt':'b7';
+    var bl=e.bucket==='today'?'Today':'7D';
+    return '<div class="ei"><span class="en">'+e.vendor+' <span style="color:var(--muted);font-size:11px">('+e.submitter+')</span></span><span class="ea">'+fmt(e.amount)+'</span><span class="badge '+bc+'">'+bl+'</span><button class="db" data-pfx="ven" data-i="'+i+'">×</button></div>';
+  }).join('');
+  document.getElementById('ven-tot').textContent=fmt(venEntries.reduce(function(a,e){return a+e.amount;},0));
+  attachDelBtns();
+}
+
+function attachDelBtns(){
+  document.querySelectorAll('.db').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var pfx=this.dataset.pfx;
+      var i=parseInt(this.dataset.i);
+      if(pfx==='col'){colEntries.splice(i,1);renderColList();}
+      else if(pfx==='exp'){expEntries.splice(i,1);renderExpList();}
+      else{venEntries.splice(i,1);renderVenList();}
+    });
+  });
+}
+
+// ---- SUBMIT ----
+function setLoading(id,loading,label){
+  var btn=document.getElementById(id);
+  btn.disabled=loading;
+  btn.textContent=loading?'⏳ Submitting...':label;
+}
+
+function postToSheet(data,onSuccess,onError){
+  if(WEBAPP_URL==='YOUR_WEBAPP_URL_HERE'){setTimeout(onSuccess,800);return;}
+  fetch(WEBAPP_URL,{method:'POST',body:JSON.stringify(data),headers:{'Content-Type':'application/json'}})
+  .then(function(r){return r.json();})
+  .then(function(r){if(r.status==='ok')onSuccess();else{showToast('Error: '+r.message,'err');if(onError)onError();}})
+  .catch(function(){showToast('Network error','err');if(onError)onError();});
+}
+
+document.getElementById('col-sub-btn').addEventListener('click',function(){
+  if(!colEntries.length)return;
+  setLoading('col-sub-btn',true,'');
+  postToSheet({type:'collections',entries:colEntries,date:today()},function(){
+    showToast('Submitted! ✅','ok');colEntries=[];renderColList();setLoading('col-sub-btn',false,'✅ Submit Collections');
+  },function(){setLoading('col-sub-btn',false,'✅ Submit Collections');});
+});
+
+document.getElementById('exp-sub-btn').addEventListener('click',function(){
+  if(!expEntries.length)return;
+  setLoading('exp-sub-btn',true,'');
+  postToSheet({type:'expected',entries:expEntries,date:today()},function(){
+    showToast('Submitted! ✅','ok');expEntries=[];renderExpList();setLoading('exp-sub-btn',false,'✅ Submit Expected');
+  },function(){setLoading('exp-sub-btn',false,'✅ Submit Expected');});
+});
+
+document.getElementById('ven-sub-btn').addEventListener('click',function(){
+  if(!venEntries.length)return;
+  setLoading('ven-sub-btn',true,'');
+  postToSheet({type:'purchases',entries:venEntries,date:today()},function(){
+    showToast('Submitted! ✅','ok');venEntries=[];renderVenList();setLoading('ven-sub-btn',false,'✅ Submit Purchases');
+  },function(){setLoading('ven-sub-btn',false,'✅ Submit Purchases');});
+});
+</script>
+</body>
+</html>
